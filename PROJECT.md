@@ -2,8 +2,7 @@
 
 ## Status
 - Repo pushed: github.com/narendrashete/calender (public).
-- DNS A record `calender` → prime-dev IP added in GoDaddy 2026-12-04.
-- Deploying: re-run `deploy/setup.sh` (now Caddy) in the hPanel terminal, then verify https.
+- LIVE since 2026-12-04: https://calender.narendrashete.com (prime-dev, Caddy, auto https). DNS A record `calender` → prime-dev IP in GoDaddy.
 - Preview copy also published as a claude.ai artifact (owner-only).
 
 ## Known limitations
