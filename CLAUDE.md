@@ -14,7 +14,7 @@ src/app.html   page: CSS + markup + JS. Has the placeholder /*DATA*/ where data 
 src/data.js    HEAD[] (Hindu month/शके line per month) + RAW[] (one template string per month).
 build.py       inlines data.js into app.html → index.html
 index.html     BUILD OUTPUT, committed (the server serves it as-is). Never edit by hand.
-deploy/        nginx-calender.conf, setup.sh (one-time VPS setup + certbot), update.sh (git pull)
+deploy/        setup.sh (one-time VPS setup: clone + Caddy site block), update.sh (git pull)
 ```
 Always edit `src/`, run `python build.py`, commit both `src/` and `index.html`.
 
@@ -41,7 +41,7 @@ Not included: sunrise/sunset, moon rashi.
 - No "सायकेत डिजिटल" branding or Kalnirnay watermark anywhere — owner asked to remove it.
 
 ## Deployment
-Target: https://calender.narendrashete.com on the prime-dev VPS (Hostinger, Ubuntu + nginx,
+Target: https://calender.narendrashete.com on the prime-dev VPS (Hostinger, Ubuntu + Caddy — no nginx; Caddy does https itself,
 access via hPanel → VPS → Terminal, not SSH). Static files served from `/var/www/calender`.
 - One-time: DNS A record `calender` → prime-dev IP, then as root:
   `curl -fsSL https://raw.githubusercontent.com/narendrashete/calender/main/deploy/setup.sh | bash`
