@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>दिनदर्शिका २०२७</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, traditional Marathi wall calendar — but calm and legible.
+   IDEA: a spiral-bound wall calendar hanging on an indigo wall; pages flip up over the rings.
+   PICTURE: the calendar page itself, big Devanagari numerals, tithi + festival in every box.
+   COLOUR/TYPE: indigo wall, white paper, saffron month band, Kalnirnay-blue numerals, red for Sundays/holidays. Rozha One numerals + Mukta text.
+   LAYOUT: toolbar (months, view, search) → hanging page → festival list → legend. */
+:root{color-scheme:light dark;
+--wall:light-dark(#1d2b5e,#0b1028);--wall2:light-dark(#2a3b7a,#141b3d);
+--paper:light-dark(#ffffff,#171c30);--paper2:light-dark(#f3f1ec,#20263f);--line:light-dark(#e3ddd2,#2c3352);
+--ink:light-dark(#1c1f2b,#ece9e2);--mute:light-dark(#6b6a66,#9aa0b8);
+--blue:light-dark(#1d4fb3,#7fa6ff);--red:light-dark(#d4231c,#ff6b5f);--saff:#f26a1b;--saff2:#ff9a2e;
+--eka:light-dark(#fbe1ec,#3d2034);--ama:light-dark(#d6e8fb,#1a2d4d);--pur:light-dark(#fff4c2,#3a3416);--san:light-dark(#fcd9c8,#45261b);--shubh:light-dark(#1d8a4c,#5fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,var(--wall2),var(--wall));min-height:100vh;color:var(--ink);font:16px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--saff2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:18px max(3vw,12px) 8px;color:#fff}
+.tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font:400 clamp(30px,5vw,44px)/1.05 "Rozha One",serif;margin:0;flex:1 1 auto;letter-spacing:.5px}
+.top h1 small{display:block;font:500 15px Mukta;opacity:.75;letter-spacing:0}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;padding:8px 16px;border-radius:999px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:#1d2b5e}
+.srch{position:relative;flex:1 1 220px;max-width:320px}
+.srch input{width:100%;font:16px Mukta;padding:10px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;min-height:44px}
+.srch input::placeholder{color:rgba(255,255,255,.7)}
+.res{position:absolute;top:50px;left:0;right:0;z-index:30;background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);max-height:320px;overflow:auto;display:none}
+.res.on{display:block}
+.res button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-bottom:1px solid var(--line)}
+.res button:hover{background:var(--paper2)}.res b{color:var(--blue);white-space:nowrap}
+.months{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:none;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600}
+.months button.on{background:var(--saff);border-color:var(--saff)}
+</style>
+<header class="top">
+  <div class="tr">
+    <h1>दिनदर्शिका २०२७<small>तिथी, सण-उत्सव, शुभ दिवस · शके १९४८–१९४९</small></h1>
+    <div class="srch"><input id="q" type="search" placeholder="सण शोधा… उदा. दसरा" autocomplete="off" aria-label="सण शोधा"><div class="res" id="res"></div></div>
+    <div class="seg" role="group" aria-label="दृश्य"><button id="vM" aria-pressed="true">संपूर्ण महिना</button><button id="vW" aria-pressed="false">आठवडा</button></div>
+  </div>
+  <nav class="months" id="months" aria-label="महिना निवडा"></nav>
+</header>
+
+<style>
+.stage{max-width:1180px;margin:0 auto;padding:18px max(3vw,8px) 40px}
+.hang{position:relative;perspective:2200px}
+.rings{position:absolute;top:-12px;left:5%;right:5%;height:26px;display:flex;justify-content:space-between;z-index:12;pointer-events:none}
+.rings i{width:9px;height:26px;border-radius:5px;background:linear-gradient(90deg,#555,#ddd 45%,#777);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.book{position:relative;border-radius:6px;box-shadow:0 3px 0 -1px var(--paper2),0 6px 0 -2px #cfc9bd,0 9px 0 -3px #bdb6a8,0 30px 60px rgba(0,0,0,.45)}
+.page,.leaf{background:var(--paper);border-radius:6px;overflow:hidden}
+.leaf{position:absolute;left:0;top:0;width:100%;transform-origin:50% 0;backface-visibility:hidden;z-index:10;box-shadow:0 0 0 1px var(--line)}
+.leaf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.18));pointer-events:none}
+.band{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:26px clamp(14px,3vw,28px) 14px;background:linear-gradient(100deg,var(--saff),var(--saff2));color:#fff}
+.band h2{margin:0;font:400 clamp(34px,6vw,56px)/1 "Rozha One",serif}
+.band p{margin:0;text-align:right;font-weight:600;font-size:clamp(13px,2vw,17px);line-height:1.3;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;line-height:1}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--blue);color:#fff;text-align:center;font-weight:700;font-size:15px}
+.wd span{padding:6px 2px}.wd span:first-child{background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(118px,auto)}
+.c{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper);padding:6px 7px;gap:2px;overflow:hidden;transition:background .15s}
+.c:nth-child(7n){border-right:0}
+.c:hover{background:var(--paper2)}
+.c.x{opacity:.32;pointer-events:none}
+.c.t-e{background:var(--eka)}.c.t-a{background:var(--ama)}.c.t-p{background:var(--pur)}.c.t-k{background:var(--san)}
+.c .ti{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
+.c .n{font:400 clamp(30px,4.4vw,48px)/1 "Rozha One",serif;color:var(--blue);align-self:flex-end;order:3;margin-top:auto}
+.c.red .n{color:var(--red)}
+.c .ev{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.c .ev.f{color:var(--red);font-weight:700}
+.c .mk{position:absolute;top:7px;right:6px;display:flex;gap:3px}
+.c.today{box-shadow:inset 0 0 0 3px var(--saff)}
+.c.sel{box-shadow:inset 0 0 0 3px var(--blue)}
+.mo{width:12px;height:12px;border-radius:50%;border:2px solid var(--blue)}.mo.a{background:var(--blue)}
+.fl{width:0;height:0;border-left:10px solid var(--red);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.dr{width:10px;height:10px;background:var(--red);border-radius:50% 0 50% 50%;transform:rotate(-45deg)}
+.sh{font-size:11px;font-weight:700;color:var(--shubh);line-height:12px}
+@media(max-width:700px){.grid{grid-auto-rows:minmax(74px,auto)}.c{padding:4px 3px}.c .ev{display:none}.c .ti{font-size:11px;padding-right:0;margin-top:12px}.c .n{align-self:center;font-size:28px}.c .mk{top:3px;right:3px}.sh{display:none}.wd{font-size:13px}.band p{font-size:12px}}
+</style>
+<main class="stage">
+  <div class="hang">
+    <div class="rings" id="rings"></div>
+    <div class="book" id="book"><div class="page" id="page"></div></div>
+  </div>
+</main>
+
+<style>
+.below{max-width:1180px;margin:0 auto;padding:0 max(3vw,8px) 48px;color:#fff;display:grid;gap:22px}
+.below h3{margin:0 0 10px;font:400 26px/1.1 "Rozha One",serif}
+.fest{display:flex;flex-wrap:wrap;gap:8px}
+.fest button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;text-align:left}
+.fest button b{font-family:"Rozha One";color:var(--saff2);margin-right:6px;font-weight:400}
+.lg{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;opacity:.92;align-items:center}
+.lg span{display:inline-flex;gap:8px;align-items:center}
+.sw{width:22px;height:16px;border-radius:4px}
+.foot{font-size:13px;opacity:.6}
+.credit-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.credit-label{font-size:13px;font-weight:600;opacity:.8}
+.credit{display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.95);min-height:44px;transition:background .15s,transform .15s}
+.credit:hover{background:#fff;transform:translateY(-1px)}
+.credit-logo{display:block;height:24px;width:auto}
+</style>
+<section class="below">
+  <div><h3 id="fh">या महिन्यातील प्रमुख दिवस</h3><div class="fest" id="fest"></div></div>
+  <div class="lg">
+    <span><i class="sw" style="background:var(--pur)"></i>पौर्णिमा</span>
+    <span><i class="sw" style="background:var(--ama)"></i>अमावास्या</span>
+    <span><i class="sw" style="background:var(--eka)"></i>एकादशी</span>
+    <span><i class="sw" style="background:var(--san)"></i>संकष्टी चतुर्थी</span>
+    <span><b style="color:#ff8a80">लाल अंक</b> रविवार / सुट्टी</span>
+    <span><b style="color:#6fe0a0">शुभ</b> शुभ दिवस</span>
+  </div>
+  <p class="foot">कोणत्याही तारखेवर टॅप करा — ती मोठी होऊन पूर्ण माहिती दिसेल. ← → बाण किंवा स्वाइप करून महिना बदला.</p>
+  <div class="credit-row"><span class="credit-label">Developed by</span><a class="credit" href="https://www.primecomputers.co.in" target="_blank" rel="noopener noreferrer"><img class="credit-logo" src="data:image/png;base64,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" alt="Prime Computers"></a></div>
+</section>
+
+<style>
+.wk{display:grid}
+.wr{display:grid;grid-template-columns:120px minmax(0,1fr);border-bottom:1px solid var(--line);text-align:left;border-left:0;border-right:0;border-top:0;background:var(--paper);padding:0}
+.wr:hover{background:var(--paper2)}
+.wr .l{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;border-right:1px solid var(--line)}
+.wr .l .n{font:400 48px/1 "Rozha One",serif;color:var(--blue)}
+.wr.red .l .n,.wr.red .l .w{color:var(--red)}
+.wr .l .w{font-weight:700;font-size:15px}
+.wr .r{padding:12px 16px;display:grid;gap:4px;align-content:start}
+.wr .tt{font-weight:700;color:var(--mute);font-size:15px}
+.wr ul{margin:0;padding-left:18px}.wr li{font-size:16px}.wr li.f{color:var(--red);font-weight:700}
+.wr.t-e{background:var(--eka)}.wr.t-a{background:var(--ama)}.wr.t-p{background:var(--pur)}.wr.t-k{background:var(--san)}
+.wr.x{opacity:.35}
+.pill{display:inline-block;background:var(--shubh);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;margin-right:6px}
+@media(max-width:600px){.wr{grid-template-columns:78px minmax(0,1fr)}.wr .l .n{font-size:36px}.wr .r{padding:10px 12px}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,12,30,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);transform-origin:0 0}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px 10px;background:linear-gradient(100deg,var(--saff),var(--saff2));color:#fff}
+.ch .big{font:400 clamp(84px,22vw,128px)/.9 "Rozha One",serif}
+.ch .meta{text-align:right;font-weight:700;font-size:18px;line-height:1.3}
+.ch .meta small{display:block;font-weight:500;font-size:15px;opacity:.9}
+.cb{padding:16px 22px 8px;display:grid;gap:10px}
+.cb .tt{font-size:20px;font-weight:800;color:var(--blue)}
+.cb ul{margin:0;padding-left:20px;display:grid;gap:5px}.cb li{font-size:17px}.cb li.f{color:var(--red);font-weight:800;font-size:19px}
+.cb .none{color:var(--mute)}
+.cf{display:flex;justify-content:space-between;gap:8px;padding:12px 16px 16px}
+.cf button{white-space:nowrap;border:1px solid var(--line);background:var(--paper2);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.card.t-e .cb{background:var(--eka)}.card.t-a .cb{background:var(--ama)}.card.t-p .cb{background:var(--pur)}.card.t-k .cb{background:var(--san)}
+.card.red .ch{background:linear-gradient(100deg,#c81d16,#ee4b2b)}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="दिवसाची माहिती"><div class="card" id="card"></div></div>
+
+<script>
+/*DATA*/
+</script>
+<script>
+{
+const MN=["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+const SL=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const WD=["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const WS=["रवि","सोम","मंगळ","बुध","गुरु","शुक्र","शनि"];
+const dv=n=>String(n).replace(/\d/g,c=>"०१२३४५६७८९"[c]);
+const Y=2027,$=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// parse
+const D=RAW.map((txt,m)=>{const o={};txt.split("\n").forEach(l=>{const [d,t,fl,ev]=l.split("|");const mm=fl.match(/^([a-z]*)(?:\((.*)\))?$/)||["",""];o[+d]={m,d:+d,t,f:mm[1]||"",note:mm[2]||"",ev:ev?ev.split(";").filter(Boolean):[]}});return o});
+const get=(m,d)=>D[m]&&D[m][d];
+const tp=x=>x.f.includes("p")?"t-p":x.f.includes("a")?"t-a":x.f.includes("e")?"t-e":x.f.includes("k")?"t-k":"";
+const isRed=(x,dow)=>dow===0||x.f.includes("h");
+const shortT=t=>/पौर्णिमा$/.test(t)?"पौर्णिमा":/अमावास्या/.test(t)?"अमावास्या":(t.match(/(शु|कृ)\.\S+/)||[t])[0];
+const marks=x=>(x.f.includes("p")?'<i class="mo"></i>':"")+(x.f.includes("a")?'<i class="mo a"></i>':"")+(x.f.includes("e")?'<i class="fl"></i>':"")+(x.f.includes("k")?'<i class="dr"></i>':"")+(x.f.includes("s")?'<i class="sh">शुभ</i>':"");
+let cur=0,view="m",sel={m:0,d:1},busy=false;
+const now=new Date();const T=now.getFullYear()===Y?{m:now.getMonth(),d:now.getDate()}:null;
+if(T){cur=T.m;sel={...T}}
+$("rings").innerHTML="<i></i>".repeat(16);
+$("months").innerHTML=MN.map((n,i)=>`<button data-m="${i}">${n}</button>`).join("");
+
+function bandHTML(title,sub){return `<div class="band"><div><h2>${title}</h2></div><div style="display:grid;gap:8px;justify-items:end"><div class="nav"><button data-go="-1" aria-label="मागे">‹</button><button data-go="1" aria-label="पुढे">›</button></div><p>${sub}</p></div></div>`}
+function monthHTML(m){
+  const s=new Date(Y,m,1).getDay();let h="";
+  for(let i=0;i<42;i++){const dt=new Date(Y,m,1-s+i),inM=dt.getMonth()===m&&dt.getFullYear()===Y,dow=dt.getDay();
+    if(!inM){h+=`<div class="c x"><span class="n">${dt.getFullYear()===Y?dv(dt.getDate()):""}</span></div>`;continue}
+    const x=get(m,dt.getDate()),ev=x.ev[0]||"",isT=T&&T.m===m&&T.d===x.d;
+    h+=`<button class="c ${tp(x)} ${isRed(x,dow)?"red":""} ${isT?"today":""}" data-m="${m}" data-d="${x.d}" aria-label="${dv(x.d)} ${MN[m]}, ${x.t}"><span class="mk">${marks(x)}</span><span class="ti">${shortT(x.t)}</span><span class="n">${dv(x.d)}</span><span class="ev ${x.f.includes("f")?"f":""}">${ev}</span></button>`}
+  return bandHTML(`${MN[m]} ${dv(Y)}`,HEAD[m])+`<div class="wd">${WS.map(w=>`<span>${w}</span>`).join("")}</div><div class="grid">${h}</div>`}
+function weekStart(){const dt=new Date(Y,sel.m,sel.d);dt.setDate(dt.getDate()-dt.getDay());return dt}
+function weekHTML(){
+  const st=weekStart(),en=new Date(st);en.setDate(st.getDate()+6);let h="";
+  for(let i=0;i<7;i++){const dt=new Date(st);dt.setDate(st.getDate()+i);const ok=dt.getFullYear()===Y,x=ok&&get(dt.getMonth(),dt.getDate()),dow=dt.getDay();
+    if(!x){h+=`<div class="wr x"><div class="l"><span class="n">${dv(dt.getDate())}</span><span class="w">${WD[dow]}</span></div><div class="r"><span class="tt">${dt.getFullYear()} — या दिनदर्शिकेबाहेर</span></div></div>`;continue}
+    h+=`<button class="wr ${tp(x)} ${isRed(x,dow)?"red":""}" data-m="${x.m}" data-d="${x.d}"><div class="l"><span class="n">${dv(x.d)}</span><span class="w">${WD[dow]}</span></div><div class="r"><span class="tt">${x.f.includes("s")?`<span class="pill">शुभ दिवस${x.note?" "+x.note:""}</span>`:""}${x.t}</span>${x.ev.length?`<ul>${x.ev.map((e,j)=>`<li class="${j===0&&x.f.includes("f")?"f":""}">${e}</li>`).join("")}</ul>`:""}</div></button>`}
+  const t=`${dv(st.getDate())} ${MN[st.getMonth()]} – ${dv(en.getDate())} ${MN[en.getMonth()]}`;
+  return bandHTML("आठवडा",t)+`<div class="wk">${h}</div>`}
+const html=m=>view==="m"?monthHTML(m):weekHTML();
+
+function paint(){
+  $("page").innerHTML=html(cur);
+  document.querySelectorAll("#months button").forEach(b=>b.classList.toggle("on",+b.dataset.m===cur));
+  $("months").querySelector(".on").scrollIntoView({inline:"center",block:"nearest",behavior:reduce?"auto":"smooth"});
+  $("vM").setAttribute("aria-pressed",view==="m");$("vW").setAttribute("aria-pressed",view==="w");
+  const fs=Object.values(D[cur]).filter(x=>x.f.includes("f")||x.f.includes("h"));
+  $("fh").textContent=`${MN[cur]} — प्रमुख सण व सुट्ट्या`;
+  $("fest").innerHTML=fs.map(x=>`<button data-m="${x.m}" data-d="${x.d}"><b>${dv(x.d)}</b>${x.ev[0]||x.t}</button>`).join("")||"<span>—</span>";
+  try{history.replaceState(null,"","#"+SL[cur]+(view==="w"?"-week":""))}catch(e){}
+}
+// one page flip, wall-calendar style (over the rings)
+function flip(next,dir,dur){return new Promise(res=>{
+  const page=$("page"),book=$("book"),leaf=document.createElement("div");leaf.className="leaf";
+  if(dir>0){leaf.innerHTML=page.innerHTML;leaf.style.height=page.offsetHeight+"px";cur=next;page.innerHTML=html(cur);book.appendChild(leaf);
+    const a=leaf.animate([{transform:"rotateX(0deg)",opacity:1,filter:"brightness(1)"},{transform:"rotateX(70deg)",opacity:1,filter:"brightness(.85)",offset:.75},{transform:"rotateX(96deg)",opacity:0,filter:"brightness(.6)"}],{duration:dur,easing:"cubic-bezier(.4,.1,.6,1)"});
+    a.onfinish=()=>{leaf.remove();res()}}
+  else{cur=next;leaf.innerHTML=html(cur);book.appendChild(leaf);
+    const a=leaf.animate([{transform:"rotateX(96deg)",opacity:0,filter:"brightness(.6)"},{transform:"rotateX(70deg)",opacity:1,filter:"brightness(.85)",offset:.25},{transform:"rotateX(0deg)",opacity:1,filter:"brightness(1)"}],{duration:dur,easing:"cubic-bezier(.3,0,.3,1)"});
+    a.onfinish=()=>{page.innerHTML=leaf.innerHTML;leaf.remove();res()}}
+})}
+async function goMonth(m,day){
+  m=Math.max(0,Math.min(11,m));
+  if(busy)return;
+  if(m===cur){if(view==="w"&&day){sel={m,d:day};paint()}return}
+  sel={m,d:day||1};cur=m;
+  paint()}
+async function goWeek(dir){
+  if(busy)return;const dt=new Date(Y,sel.m,sel.d+7*dir);if(dt.getFullYear()!==Y)return;
+  sel={m:dt.getMonth(),d:dt.getDate()};cur=sel.m;paint()}
+const step=d=>view==="m"?goMonth(cur+d):goWeek(d);
+
+// zoom card
+let zm=null;
+function card(m,d,fromEl){
+  const x=get(m,d);if(!x)return;zm={m,d};const dow=new Date(Y,m,d).getDay(),c=$("card");
+  c.className=`card ${tp(x)} ${isRed(x,dow)?"red":""}`;
+  c.innerHTML=`<div class="ch"><div class="big">${dv(d)}</div><div class="meta">${WD[dow]}<small>${MN[m]} ${dv(Y)}</small><small>${HEAD[m]}</small></div></div>
+  <div class="cb"><div class="tt">${x.t}</div>${x.f.includes("s")?`<div><span class="pill">शुभ दिवस${x.note?" "+x.note:""}</span></div>`:""}
+  ${x.ev.length?`<ul>${x.ev.map((e,j)=>`<li class="${j===0&&x.f.includes("f")?"f":""}">${e}</li>`).join("")}</ul>`:'<p class="none">या दिवशी विशेष नोंद नाही.</p>'}</div>
+  <div class="cf"><button data-z="-1">‹ मागील</button><button data-z="0">बंद करा ✕</button><button data-z="1">पुढील ›</button></div>`;
+  const ov=$("ov"),was=ov.classList.contains("on");ov.classList.add("on");
+  if(fromEl&&!was&&!reduce){const a=fromEl.getBoundingClientRect(),b=c.getBoundingClientRect();
+    c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:.4},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  c.querySelector('[data-z="0"]').focus({preventScroll:true});
+  try{history.replaceState(null,"","#"+SL[m]+"-"+d)}catch(e){}
+}
+function shift(n){const dt=new Date(Y,zm.m,zm.d+n);if(dt.getFullYear()!==Y)return;const m=dt.getMonth();card(m,dt.getDate());if(m!==cur&&view==="m"){cur=m;paint()}}
+function close(){$("ov").classList.remove("on");zm=null;paint()}
+
+// events
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){step(+g.dataset.go);return}
+  const z=e.target.closest("[data-z]");if(z){+z.dataset.z?shift(+z.dataset.z):close();return}
+  if(e.target.id==="ov"){close();return}
+  const mb=e.target.closest("#months button");if(mb){goMonth(+mb.dataset.m);return}
+  const c=e.target.closest("[data-d]");if(c){const m=+c.dataset.m,d=+c.dataset.d;
+    if(c.closest("#fest")||c.closest("#res")){$("res").classList.remove("on");sel={m,d};if(m!==cur){goMonth(m,d).then(()=>card(m,d))}else card(m,d);return}
+    sel={m,d};card(m,d,c)}
+  if(!e.target.closest(".srch"))$("res").classList.remove("on");
+});
+$("vM").onclick=()=>{view="m";cur=sel.m;paint()};
+$("vW").onclick=()=>{view="w";if(sel.m!==cur)sel={m:cur,d:1};paint()};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(zm){if(e.key==="Escape")close();if(e.key==="ArrowRight")shift(1);if(e.key==="ArrowLeft")shift(-1);return}
+  if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+let sx=null,sy=0;
+addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const inCard=e.target.closest("#ov"),inBook=e.target.closest(".hang");
+    if(zm&&inCard)shift(dx<0?1:-1);else if(!zm&&inBook)step(dx<0?1:-1)}sx=null},{passive:true});
+// search
+const ALL=D.flatMap(o=>Object.values(o));
+$("q").addEventListener("input",()=>{const q=$("q").value.trim(),r=$("res");
+  if(q.length<2){r.classList.remove("on");return}
+  const hits=ALL.filter(x=>x.ev.some(e=>e.includes(q))||x.t.includes(q)).slice(0,40);
+  r.innerHTML=hits.length?hits.map(x=>`<button data-m="${x.m}" data-d="${x.d}"><b>${dv(x.d)} ${MN[x.m]}</b><span>${(x.ev.find(e=>e.includes(q))||x.t)}</span></button>`).join(""):'<button disabled>काहीही सापडले नाही</button>';
+  r.classList.add("on")});
+// hash
+function fromHash(){const h=location.hash.slice(1),[s,p]=h.split("-"),m=SL.indexOf(s);if(m<0)return false;
+  cur=m;sel={m,d:1};if(p==="week")view="w";paint();if(p&&/^\d+$/.test(p)&&get(m,+p)){sel={m,d:+p};card(m,+p)}return true}
+if(!fromHash())paint();
+}
+</script>
+</body>
+</html>
