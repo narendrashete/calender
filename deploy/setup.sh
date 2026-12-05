@@ -8,8 +8,12 @@ SITE=calender.narendrashete.com
 DIR=/var/www/calender
 ENVF=/etc/calender-stats.env
 
-if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only
-else git clone https://github.com/narendrashete/calender.git "$DIR"; fi
+if [ "${1:-}" != "--pulled" ]; then
+	if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only
+	else git clone https://github.com/narendrashete/calender.git "$DIR"; fi
+	# The pull may have replaced this very script; run the fresh copy, not the one bash already loaded.
+	exec bash "$DIR/deploy/setup.sh" --pulled
+fi
 
 # --- visitor stats service (analytics/stats_server.py, Python stdlib only) ---
 # The secret part of the stats link lives only in $ENVF (root-only), never in the public repo.
@@ -71,7 +75,9 @@ $SITE {
 }
 # <<< calender
 EOF
-caddy validate --adapter caddyfile --config "$CF.new" >/dev/null
+if ! out=$(caddy validate --adapter caddyfile --config "$CF.new" 2>&1); then
+	echo "$out"; echo "Caddy config check failed — nothing changed."; rm -f "$CF.new"; exit 1
+fi
 mv "$CF.new" "$CF"
 systemctl reload caddy
 
