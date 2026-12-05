@@ -11,6 +11,8 @@ Live: **https://calender.narendrashete.com**
 - Search festivals (e.g. दसरा)
 - Deep links: `#oct`, `#oct-9`, `#oct-week`
 
-One self-contained `index.html` — no build step, no server code. Fonts load from Google Fonts.
+One self-contained `index.html` — no build step. Fonts load from Google Fonts.
+Anonymous visitor counts (no cookies) go to a small stats service in `analytics/`; the owner's
+stats page has a private link that is kept on the server, not in this repo.
 
 Developed by [Prime Computers](https://www.primecomputers.co.in).

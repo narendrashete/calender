@@ -178,6 +178,22 @@ const WS=["रवि","सोम","मंगळ","बुध","गुरु","श
 const dv=n=>String(n).replace(/\d/g,c=>"०१२३४५६७८९"[c]);
 const Y=2027,$=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// anonymous visitor log → POST /hit (analytics/stats_server.py). No cookies, no names:
+// a random id in localStorage + one per visit (new after 30 min idle). Off on other hosts
+// (claude.ai preview, local file) and on any device where the stats page set calNoTrack.
+const track=(()=>{try{
+  const L=localStorage;if(L.calNoTrack==="1"||!(/(^|\.)narendrashete\.com$/.test(location.hostname)||L.calTrack==="1"))return()=>{};
+  const rid=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,14);
+  let v=L.calVid;if(!v)L.calVid=v=rid();
+  let s=L.calSid;const t=+L.calSidT||0,now=Date.now();if(!s||now-t>18e5)L.calSid=s=rid();
+  const send=(e,o={})=>{try{L.calSidT=Date.now();const b=JSON.stringify({v,s,e,...o});
+    if(!(navigator.sendBeacon&&navigator.sendBeacon("/hit",b)))fetch("/hit",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(x){}};
+  let r="";try{r=document.referrer?new URL(document.referrer).hostname:""}catch(x){}
+  send("open",{p:location.hash.slice(1),r,w:screen.width});
+  let shown=document.visibilityState==="visible"?Date.now():0,acc=0;
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(shown){acc+=Date.now()-shown;shown=0}send("bye",{dur:Math.round(acc/1000)})}else shown=Date.now()});
+  return send}catch(x){return()=>{}}})();
+let via="grid",lastPg="",lastQ="",qT=0;
 // parse
 const D=RAW.map((txt,m)=>{const o={};txt.split("\n").forEach(l=>{const [d,t,fl,ev]=l.split("|");const mm=fl.match(/^([a-z]*)(?:\((.*)\))?$/)||["",""];o[+d]={m,d:+d,t,f:mm[1]||"",note:mm[2]||"",ev:ev?ev.split(";").filter(Boolean):[]}});return o});
 const get=(m,d)=>D[m]&&D[m][d];
@@ -218,6 +234,7 @@ function paint(){
   $("fh").textContent=`${MN[cur]} — प्रमुख सण व सुट्ट्या`;
   $("fest").innerHTML=fs.map(x=>`<button data-m="${x.m}" data-d="${x.d}"><b>${dv(x.d)}</b>${x.ev[0]||x.t}</button>`).join("")||"<span>—</span>";
   try{history.replaceState(null,"","#"+SL[cur]+(view==="w"?"-week":""))}catch(e){}
+  const pg=SL[cur]+(view==="w"?"-week":"");if(pg!==lastPg){lastPg=pg;track("month",{p:pg})}
 }
 // one page flip, wall-calendar style (over the rings)
 function flip(next,dir,dur){return new Promise(res=>{
@@ -254,8 +271,9 @@ function card(m,d,fromEl){
     c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:.4},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"})}
   c.querySelector('[data-z="0"]').focus({preventScroll:true});
   try{history.replaceState(null,"","#"+SL[m]+"-"+d)}catch(e){}
+  track("date",{p:SL[m]+"-"+d,l:x.ev[0]||"",src:via});via="grid";
 }
-function shift(n){const dt=new Date(Y,zm.m,zm.d+n);if(dt.getFullYear()!==Y)return;const m=dt.getMonth();card(m,dt.getDate());if(m!==cur&&view==="m"){cur=m;paint()}}
+function shift(n){const dt=new Date(Y,zm.m,zm.d+n);if(dt.getFullYear()!==Y)return;const m=dt.getMonth();via="arrow";card(m,dt.getDate());if(m!==cur&&view==="m"){cur=m;paint()}}
 function close(){$("ov").classList.remove("on");zm=null;paint()}
 
 // events
@@ -265,12 +283,13 @@ document.addEventListener("click",e=>{
   if(e.target.id==="ov"){close();return}
   const mb=e.target.closest("#months button");if(mb){goMonth(+mb.dataset.m);return}
   const c=e.target.closest("[data-d]");if(c){const m=+c.dataset.m,d=+c.dataset.d;
-    if(c.closest("#fest")||c.closest("#res")){$("res").classList.remove("on");sel={m,d};if(m!==cur){goMonth(m,d).then(()=>card(m,d))}else card(m,d);return}
-    sel={m,d};card(m,d,c)}
+    if(c.closest("#fest")||c.closest("#res")){const fr=!!c.closest("#res");if(fr)logQ();$("res").classList.remove("on");sel={m,d};
+      const go=()=>{via=fr?"search":"list";card(m,d)};if(m!==cur){goMonth(m,d).then(go)}else go();return}
+    sel={m,d};via=view==="w"?"week":"grid";card(m,d,c)}
   if(!e.target.closest(".srch"))$("res").classList.remove("on");
 });
-$("vM").onclick=()=>{view="m";cur=sel.m;paint()};
-$("vW").onclick=()=>{view="w";if(sel.m!==cur)sel={m:cur,d:1};paint()};
+$("vM").onclick=()=>{if(view!=="m")track("view",{p:"month"});view="m";cur=sel.m;paint()};
+$("vW").onclick=()=>{if(view!=="w")track("view",{p:"week"});view="w";if(sel.m!==cur)sel={m:cur,d:1};paint()};
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT")return;
   if(zm){if(e.key==="Escape")close();if(e.key==="ArrowRight")shift(1);if(e.key==="ArrowLeft")shift(-1);return}
@@ -286,10 +305,13 @@ $("q").addEventListener("input",()=>{const q=$("q").value.trim(),r=$("res");
   if(q.length<2){r.classList.remove("on");return}
   const hits=ALL.filter(x=>x.ev.some(e=>e.includes(q))||x.t.includes(q)).slice(0,40);
   r.innerHTML=hits.length?hits.map(x=>`<button data-m="${x.m}" data-d="${x.d}"><b>${dv(x.d)} ${MN[x.m]}</b><span>${(x.ev.find(e=>e.includes(q))||x.t)}</span></button>`).join(""):'<button disabled>काहीही सापडले नाही</button>';
-  r.classList.add("on")});
+  r.classList.add("on");clearTimeout(qT);qT=setTimeout(logQ,1500)});
+// log a search once the typing settles (or a result is picked), not every keystroke
+function logQ(){clearTimeout(qT);const q=$("q").value.trim();if(q.length<2||q===lastQ)return;lastQ=q;
+  track("search",{q,n:ALL.filter(x=>x.ev.some(e=>e.includes(q))||x.t.includes(q)).length})}
 // hash
 function fromHash(){const h=location.hash.slice(1),[s,p]=h.split("-"),m=SL.indexOf(s);if(m<0)return false;
-  cur=m;sel={m,d:1};if(p==="week")view="w";paint();if(p&&/^\d+$/.test(p)&&get(m,+p)){sel={m,d:+p};card(m,+p)}return true}
+  cur=m;sel={m,d:1};if(p==="week")view="w";paint();if(p&&/^\d+$/.test(p)&&get(m,+p)){sel={m,d:+p};via="link";card(m,+p)}return true}
 if(!fromHash())paint();
 }
 </script>

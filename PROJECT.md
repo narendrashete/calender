@@ -3,6 +3,7 @@
 ## Status
 - Repo pushed: github.com/narendrashete/calender (public).
 - LIVE since 2026-12-04: https://calender.narendrashete.com (prime-dev, Caddy, auto https). DNS A record `calender` → prime-dev IP in GoDaddy.
+- Visitor stats: built 2026-12-05 (`analytics/`); live once setup.sh is re-run on prime-dev.
 - Preview copy also published as a claude.ai artifact (owner-only).
 
 ## Known limitations
@@ -16,3 +17,8 @@
   Added Prime Computers credit. Repo + deploy scripts created.
 - **2026-12-04** — Deploy switched from nginx/certbot to Caddy: prime-dev has no nginx (first
   setup.sh run failed at the nginx copy step after cloning).
+- **2026-12-05** — Visitor stats: the page logs anonymous events (opens, months, dates opened,
+  searches incl. ones with no result, week view, time on page, device, referrer) to a small
+  stdlib Python + SQLite service; private no-login stats page at `/stats/<code>` (code only in
+  the server's /etc/calender-stats.env) for checking from a phone. setup.sh now installs the
+  `calender-stats` systemd service and routes `/hit` + `/stats/*` through Caddy.
