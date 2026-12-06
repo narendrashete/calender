@@ -33,7 +33,7 @@ PORT = int(os.environ.get("CALSTATS_PORT", "8737"))
 SITE = os.environ.get("CALSTATS_SITE", "calender.narendrashete.com")
 IST = timezone(timedelta(hours=5, minutes=30))  # India has no daylight saving
 
-EVENTS = {"open", "month", "date", "search", "view", "bye"}
+EVENTS = {"open", "month", "date", "search", "view", "bye", "install"}
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTH_MR = ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट",
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS hits(
   day TEXT NOT NULL,            -- YYYY-MM-DD in India time
   vid TEXT NOT NULL,            -- random id kept in the browser (localStorage)
   sid TEXT NOT NULL,            -- random id per visit (30 min idle = new visit)
-  ev TEXT NOT NULL,             -- open | month | date | search | view | bye
+  ev TEXT NOT NULL,             -- open | month | date | search | view | bye | install
   page TEXT, lbl TEXT, q TEXT, n INTEGER, src TEXT,
   ref TEXT, dev TEXT, os TEXT, br TEXT, w INTEGER, dur INTEGER);
 CREATE INDEX IF NOT EXISTS hits_day ON hits(day);
@@ -345,6 +345,14 @@ class Report:
         return [("Switched to week view", rows.get("week", 0)),
                 ("Switched back to month view", rows.get("month", 0))]
 
+    def app(self):
+        r = self.rng()
+        q = "SELECT COUNT(DISTINCT vid) FROM hits WHERE ev='open' AND src%s AND " + self.W
+        return [("Opened the installed app", self.s.one(q % "='app'", r)),
+                ("Opened in a browser", self.s.one(q % " IS NOT 'app'", r)),
+                ("Installed the app (Android / computer)", self.s.one(
+                    "SELECT COUNT(DISTINCT vid) FROM hits WHERE ev='install' AND " + self.W, r))]
+
     def recent(self, limit=50):
         return self.s.q("SELECT ts, vid, ev, page, lbl, q, n, src, ref, dev, dur FROM hits"
                         " ORDER BY id DESC LIMIT ?", (limit,))
@@ -448,7 +456,7 @@ def recent_html(rows):
     for ts, vid, ev, page, lbl, q, n, src, ref, dev, dur in rows:
         t = datetime.fromtimestamp(ts, IST)
         if ev == "open":
-            what = "opened the calendar"
+            what = "opened the installed app" if src == "app" else "opened the calendar"
             if page:
                 what += " at " + page_name(page)
             what += " from " + ref if ref else ""
@@ -462,6 +470,8 @@ def recent_html(rows):
             what = 'searched “%s” → %s result%s' % (q or "", n or 0, "" if n == 1 else "s")
         elif ev == "view":
             what = "switched to %s view" % (page or "")
+        elif ev == "install":
+            what = "installed the app"
         elif ev == "bye":
             what = "left after " + fmt_dur(dur)
         else:
@@ -574,6 +584,8 @@ def render(store, days, now=None):
         '<div class="two"><section class="card"><h2>How dates were opened</h2>%s</section>'
         '<section class="card"><h2>Week view</h2>%s</section></div>'
         % (bars(rp.sources()), bars(rp.views(), "Nobody switched views yet.")),
+        '<section class="card"><h2>App<small>visitors</small></h2><p class="note">iPhone installs (Add to Home Screen) are not reported by Safari — they show up as “Opened the installed app”.</p>%s</section>'
+        % bars(rp.app(), "Nobody has installed or opened the app yet."),
         '<div class="two"><section class="card"><h2>Devices<small>visitors</small></h2>%s</section>'
         '<section class="card"><h2>Came from<small>visitors</small></h2><p class="note">“Direct” includes WhatsApp and most app links — they do not say where they came from.</p>%s</section></div>'
         % (bars(rp.group("dev", "open")), bars(rp.group("ref", "open", null="Direct / WhatsApp"))),

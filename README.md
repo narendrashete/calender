@@ -10,8 +10,9 @@ Live: **https://calender.narendrashete.com**
 - Switch between full-month and week view
 - Search festivals (e.g. दसरा)
 - Deep links: `#oct`, `#oct-9`, `#oct-week`
+- Install it as an app (button at the top) — works without internet after the first visit
 
-One self-contained `index.html` — no build step. Fonts load from Google Fonts.
+One `index.html` plus a service worker, manifest, icons and self-hosted fonts — `python build.py` builds `index.html` and `sw.js` from `src/`.
 Anonymous visitor counts (no cookies) go to a small stats service in `analytics/`; the owner's
 stats page has a private link that is kept on the server, not in this repo.
 

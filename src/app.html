@@ -2,10 +2,30 @@
 <html lang="mr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>दिनदर्शिका २०२७</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+<meta name="description" content="मराठी दिनदर्शिका २०२७ — तिथी, सण-उत्सव, शुभ दिवस. ॲप म्हणून इन्स्टॉल करा, इंटरनेटशिवायही चालते.">
+<meta name="theme-color" content="#1d2b5e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="दिनदर्शिका">
+<style>
+/* Mukta + Rozha One (SIL OFL, fonts/OFL-*.txt), served from this site so the app works offline */
+@font-face{font-family:'Mukta';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/mukta-400-devanagari.woff2) format('woff2');unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/mukta-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/mukta-500-devanagari.woff2) format('woff2');unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/mukta-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/mukta-700-devanagari.woff2) format('woff2');unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/mukta-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/mukta-800-devanagari.woff2) format('woff2');unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/mukta-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rozha-one-400-devanagari.woff2) format('woff2');unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rozha-one-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
 <style>
 /* VOICE: warm, festive, traditional Marathi wall calendar — but calm and legible.
    IDEA: a spiral-bound wall calendar hanging on an indigo wall; pages flip up over the rings.
@@ -29,7 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 
 <style>
-.top{max-width:1180px;margin:0 auto;padding:18px max(3vw,12px) 8px;color:#fff}
+.top{max-width:1180px;margin:0 auto;padding:max(18px,calc(env(safe-area-inset-top) + 8px)) max(3vw,12px,env(safe-area-inset-right)) 8px max(3vw,12px,env(safe-area-inset-left));color:#fff}
 .tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top h1{font:400 clamp(30px,5vw,44px)/1.05 "Rozha One",serif;margin:0;flex:1 1 auto;letter-spacing:.5px}
 .top h1 small{display:block;font:500 15px Mukta;opacity:.75;letter-spacing:0}
@@ -47,12 +67,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .months::-webkit-scrollbar{display:none}
 .months button{flex:none;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600}
 .months button.on{background:var(--saff);border-color:var(--saff)}
+.inst{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:linear-gradient(100deg,var(--saff),var(--saff2));color:#fff;font-weight:700;padding:8px 18px;min-height:44px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.inst[hidden]{display:none}
+.ios{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;margin:0 auto;max-width:440px;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:grid;gap:10px}
+.ios[hidden]{display:none}
+.ios b{font-size:18px}.ios ol{margin:0;padding-left:22px;display:grid;gap:6px;font-size:16px}
+.ios button{justify-self:end;border:1px solid var(--line);background:var(--paper2);border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700}
 </style>
 <header class="top">
   <div class="tr">
     <h1>दिनदर्शिका २०२७<small>तिथी, सण-उत्सव, शुभ दिवस · शके १९४८–१९४९</small></h1>
     <div class="srch"><input id="q" type="search" placeholder="सण शोधा… उदा. दसरा" autocomplete="off" aria-label="सण शोधा"><div class="res" id="res"></div></div>
     <div class="seg" role="group" aria-label="दृश्य"><button id="vM" aria-pressed="true">संपूर्ण महिना</button><button id="vW" aria-pressed="false">आठवडा</button></div>
+    <button class="inst" id="inst" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>ॲप इन्स्टॉल करा</button>
   </div>
   <nav class="months" id="months" aria-label="महिना निवडा"></nav>
 </header>
@@ -126,7 +153,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <span><b style="color:#ff8a80">लाल अंक</b> रविवार / सुट्टी</span>
     <span><b style="color:#6fe0a0">शुभ</b> शुभ दिवस</span>
   </div>
-  <p class="foot">कोणत्याही तारखेवर टॅप करा — ती मोठी होऊन पूर्ण माहिती दिसेल. ← → बाण किंवा स्वाइप करून महिना बदला.</p>
+  <p class="foot">ही दिनदर्शिका ॲप म्हणून इन्स्टॉल करता येते — एकदा उघडल्यावर इंटरनेटशिवायही चालते. कोणत्याही तारखेवर टॅप करा — ती मोठी होऊन पूर्ण माहिती दिसेल. ← → बाण किंवा स्वाइप करून महिना बदला.</p>
   <div class="credit-row"><span class="credit-label">Developed by</span><a class="credit" href="https://www.primecomputers.co.in" target="_blank" rel="noopener noreferrer"><img class="credit-logo" src="data:image/png;base64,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" alt="Prime Computers"></a></div>
 </section>
 
@@ -164,6 +191,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card.t-e .cb{background:var(--eka)}.card.t-a .cb{background:var(--ama)}.card.t-p .cb{background:var(--pur)}.card.t-k .cb{background:var(--san)}
 .card.red .ch{background:linear-gradient(100deg,#c81d16,#ee4b2b)}
 </style>
+<div class="ios" id="ios" role="dialog" aria-label="ॲप इन्स्टॉल कसे करावे" hidden><b>iPhone / iPad वर ॲप म्हणून जोडा</b>
+  <ol><li>ही लिंक <b>Safari</b> मध्ये उघडा (WhatsApp मधून उघडली असल्यास वरचे ⋯ → Open in Safari).</li><li>खालचे <b>शेअर</b> बटण दाबा (चौकोनातून वर बाण ⬆).</li><li><b>Add to Home Screen</b> निवडा → <b>Add</b>.</li></ol>
+  <button id="iosX">ठीक आहे</button></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="दिवसाची माहिती"><div class="card" id="card"></div></div>
 
 <script>
@@ -178,6 +208,7 @@ const WS=["रवि","सोम","मंगळ","बुध","गुरु","श
 const dv=n=>String(n).replace(/\d/g,c=>"०१२३४५६७८९"[c]);
 const Y=2027,$=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 // anonymous visitor log → POST /hit (analytics/stats_server.py). No cookies, no names:
 // a random id in localStorage + one per visit (new after 30 min idle). Off on other hosts
 // (claude.ai preview, local file) and on any device where the stats page set calNoTrack.
@@ -189,7 +220,7 @@ const track=(()=>{try{
   const send=(e,o={})=>{try{L.calSidT=Date.now();const b=JSON.stringify({v,s,e,...o});
     if(!(navigator.sendBeacon&&navigator.sendBeacon("/hit",b)))fetch("/hit",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(x){}};
   let r="";try{r=document.referrer?new URL(document.referrer).hostname:""}catch(x){}
-  send("open",{p:location.hash.slice(1),r,w:screen.width});
+  send("open",{p:location.hash.slice(1),r,w:screen.width,src:standalone?"app":"web"});
   let shown=document.visibilityState==="visible"?Date.now():0,acc=0;
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(shown){acc+=Date.now()-shown;shown=0}send("bye",{dur:Math.round(acc/1000)})}else shown=Date.now()});
   return send}catch(x){return()=>{}}})();
@@ -313,6 +344,15 @@ function logQ(){clearTimeout(qT);const q=$("q").value.trim();if(q.length<2||q===
 function fromHash(){const h=location.hash.slice(1),[s,p]=h.split("-"),m=SL.indexOf(s);if(m<0)return false;
   cur=m;sel={m,d:1};if(p==="week")view="w";paint();if(p&&/^\d+$/.test(p)&&get(m,+p)){sel={m,d:+p};via="link";card(m,+p)}return true}
 if(!fromHash())paint();
+// installable app: offline copy via sw.js, install button (Android/desktop prompt, iPhone instructions)
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
+let ask=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;if(!standalone)$("inst").hidden=false});
+addEventListener("appinstalled",()=>{$("inst").hidden=true;ask=null;track("install")});
+if(ios&&!standalone&&/^https?:$/.test(location.protocol))$("inst").hidden=false;
+$("inst").onclick=async()=>{if(ask){ask.prompt();const c=await ask.userChoice.catch(()=>null);ask=null;if(c&&c.outcome==="accepted")$("inst").hidden=true;return}
+  if(ios)$("ios").hidden=false};
+$("iosX").onclick=()=>{$("ios").hidden=true};
 }
 </script>
 </body>

@@ -22,3 +22,7 @@
   stdlib Python + SQLite service; private no-login stats page at `/stats/<code>` (code only in
   the server's /etc/calender-stats.env) for checking from a phone. setup.sh now installs the
   `calender-stats` systemd service and routes `/hit` + `/stats/*` through Caddy.
+- **2026-12-06** — Installable offline app (PWA): manifest, "न" calendar icons, service worker
+  that keeps every file on the device, fonts self-hosted (no Google Fonts call), install button
+  (Android prompt / iPhone Add-to-Home-Screen steps). Stats page shows app opens vs browser
+  and installs. Deploy with update.sh (no Caddy change needed).
